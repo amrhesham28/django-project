@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load book_filters %}
+
+{% block title %}{{ book.title }} - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <a href="{% url 'book_list' %}" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Books
+    </a>
+
+    <div class="detail-grid">
+        <!-- Cover -->
+        <div class="detail-cover">
+            <span class="emoji">📚</span>
+            <h2>{{ book.title }}</h2>
+            <p class="author">{{ book.author.name }}</p>
+        </div>
+
+        <!-- Details -->
+        <div>
+            <div class="detail-badges">
+                <span class="detail-badge {% if book.available_copies > 0 %}available{% else %}unavailable{% endif %}">
+                    {% if book.available_copies > 0 %}{{ book.available_copies }} Available{% else %}All Borrowed{% endif %}
+                </span>
+                <span class="detail-category">{{ book.category.name }}</span>
+            </div>
+
+            <h1 class="detail-title">{{ book.title }}</h1>
+            <p class="detail-author">by {{ book.author.name }}</p>
+
+            <!-- Stars -->
+            <div class="detail-stars">
+                {% for i in "12345" %}
+                <span class="star {% if forloop.counter <= avg_rating|default:0 %}filled{% endif %}">
+                    <i class="fas fa-star"></i>
+                </span>
+                {% endfor %}
+                <span class="score">{{ avg_rating|default:"N/A" }}</span>
+                <span class="count">({{ reviews.count }} reviews)</span>
+            </div>
+
+            <p class="detail-desc">{{ book.description }}</p>
+
+            <!-- Meta grid -->
+            <div class="meta-grid">
+                <div class="meta-item">
+                    <i class="fas fa-calendar"></i>
+                    <span class="label">Published</span>
+                    <span class="value">{{ book.publication_year }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-book-open"></i>
+                    <span class="label">Pages</span>
+                    <span class="value">{{ book.pages }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-globe"></i>
+                    <span class="label">Language</span>
+                    <span class="value">{{ book.language }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-copy"></i>
+                    <span class="label">Total Copies</span>
+                    <span class="value">{{ book.total_copies }}</span>
+                </div>
+            </div>
+
+            <div>
+                {% if user.is_authenticated %}
+                    {% if has_active_borrow %}
+                        <span class="btn btn-primary btn-lg btn-disabled">Already Borrowed</span>
+                    {% elif book.available_copies > 0 %}
+                        <a href="{% url 'borrow_book' book.id %}" class="btn btn-primary btn-lg">Borrow This Book</a>
+                    {% else %}
+                        <span class="btn btn-primary btn-lg btn-disabled">Currently Unavailable</span>
+                    {% endif %}
+                    {% if has_borrowed_before and not has_reviewed %}
+                        <a href="{% url 'add_review' book.id %}" class="btn btn-outline btn-lg" style="margin-left: 0.75rem;">Write a Review</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary btn-lg">Login to Borrow</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews -->
+    {% if reviews %}
+    <section class="reviews-section">
+        <h2>Reviews</h2>
+        {% for review in reviews %}
+        <div class="review-card">
+            <div class="review-header">
+                <div class="review-user">
+                    <div class="review-avatar">{{ review.student.username|first|upper }}</div>
+                    <span class="review-name">{{ review.student.username }}</span>
+                </div>
+                <div class="review-stars">
+                    {% for i in "12345" %}
+                    <span class="star {% if forloop.counter <= review.rating %}filled{% endif %}">
+                        <i class="fas fa-star"></i>
+                    </span>
+                    {% endfor %}
+                </div>
+            </div>
+            <p class="review-text">{{ review.comment }}</p>
+            <p class="review-date">{{ review.created_at|date:"M d, Y" }}</p>
+        </div>
+        {% endfor %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

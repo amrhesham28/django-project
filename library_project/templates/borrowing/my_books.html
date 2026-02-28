@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}My Books - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <h1 class="page-title">My Books</h1>
+    <p class="page-subtitle">Your current and past borrows</p>
+
+    {% if active_borrows %}
+    <h2 style="font-size: 1.25rem; margin-bottom: 1rem;">Currently Borrowed</h2>
+    {% for borrow in active_borrows %}
+    <div class="borrow-card">
+        <div class="borrow-info">
+            <h3><a href="{% url 'book_detail' borrow.book.id %}" style="color: inherit;">{{ borrow.book.title }}</a></h3>
+            <p class="meta">
+                by {{ borrow.book.author.name }} &middot;
+                Borrowed: {{ borrow.borrow_date|date:"M d, Y" }} &middot;
+                Due: {{ borrow.due_date|date:"M d, Y" }}
+                {% if borrow.is_overdue %}
+                    &middot; <strong style="color: var(--destructive);">Overdue</strong>
+                {% else %}
+                    &middot; {{ borrow.days_remaining }} days left
+                {% endif %}
+            </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+            {% if borrow.is_overdue %}
+            <span class="borrow-status status-late">Late</span>
+            {% else %}
+            <span class="borrow-status status-active">Active</span>
+            {% endif %}
+            <a href="{% url 'return_book' borrow.id %}" class="btn btn-primary btn-sm">Return</a>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if history %}
+    <h2 style="font-size: 1.25rem; margin-top: 2rem; margin-bottom: 1rem;">Borrow History</h2>
+    {% for borrow in history %}
+    <div class="borrow-card">
+        <div class="borrow-info">
+            <h3><a href="{% url 'book_detail' borrow.book.id %}" style="color: inherit;">{{ borrow.book.title }}</a></h3>
+            <p class="meta">
+                by {{ borrow.book.author.name }} &middot;
+                Borrowed: {{ borrow.borrow_date|date:"M d, Y" }} &middot;
+                Returned: {{ borrow.return_date|date:"M d, Y" }}
+            </p>
+        </div>
+        <span class="borrow-status status-returned">{{ borrow.get_status_display }}</span>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if not active_borrows and not history %}
+    <div class="empty-state">
+        <p>You haven't borrowed any books yet.</p>
+        <a href="{% url 'book_list' %}" class="btn btn-primary" style="margin-top: 1rem;">Browse Books</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

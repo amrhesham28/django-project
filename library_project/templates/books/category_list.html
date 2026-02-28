@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Categories - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <h1 class="page-title">Categories</h1>
+    <p class="page-subtitle">Browse books by category</p>
+
+    <div class="cat-grid">
+        {% for category in categories %}
+        <a href="{% url 'book_list' %}?category={{ category.id }}" class="cat-card">
+            <i class="emoji fa-solid {{ category.icon|default:'fa-book' }}"></i>
+            <div>
+                <h3>{{ category.name }}</h3>
+                <p class="count">{{ category.book_count }} book{{ category.book_count|pluralize }}</p>
+            </div>
+        </a>
+        {% empty %}
+        <p style="color: var(--muted-foreground);">No categories available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

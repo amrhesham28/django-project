@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <div class="form-page">
+        <div class="profile-header">
+            {% if user.profile_picture %}
+            <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" style="width: 5rem; height: 5rem; border-radius: 9999px; object-fit: cover;">
+            {% else %}
+            <div class="profile-avatar">{{ user.username|first|upper }}</div>
+            {% endif %}
+            <div>
+                <h1 class="page-title" style="margin-bottom: 0;">{{ user.username }}</h1>
+                <p style="color: var(--muted-foreground); font-size: 0.875rem;">{{ user.email }}</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="profile-stat">
+                <span class="label">Active Borrows</span>
+                <span class="value">{{ active_borrows|default:"0" }}</span>
+            </div>
+            <div class="profile-stat">
+                <span class="label">Total History</span>
+                <span class="value">{{ total_borrows|default:"0" }}</span>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="{% url 'profile_edit' %}" class="btn btn-primary">Edit Profile</a>
+            <a href="{% url 'my_books' %}" class="btn btn-outline">My Books</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}Authors - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <h1 class="page-title">Authors</h1>
+    <p class="page-subtitle">Meet the brilliant minds behind our collection</p>
+
+    <div class="author-grid">
+        {% for author in authors %}
+        <div class="author-card">
+            {% if author.photo %}
+            <img src="{{ author.photo.url }}" alt="{{ author.name }}" style="width: 4rem; height: 4rem; border-radius: 9999px; object-fit: cover; margin-bottom: 1rem;">
+            {% else %}
+            <div class="author-avatar">{{ author.name|first|upper }}</div>
+            {% endif %}
+            <h3>{{ author.name }}</h3>
+            <p class="bio">{{ author.bio|truncatewords:25 }}</p>
+            <span class="book-count">{{ author.book_count }} book{{ author.book_count|pluralize }} in collection</span>
+        </div>
+        {% empty %}
+        <p style="color: var(--muted-foreground);">No authors available yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

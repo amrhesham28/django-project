@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Write a Review - Libraria{% endblock %}
+
+{% block content %}
+<div class="container page-section">
+    <div class="form-page">
+        <a href="{% url 'book_detail' book.id %}" class="back-link">
+            <i class="fas fa-arrow-left"></i> Back to {{ book.title }}
+        </a>
+
+        <h1 class="page-title">Write a Review</h1>
+        <p class="page-subtitle">Share your thoughts on "{{ book.title }}"</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Rating</label>
+                <div class="star-rating-input" style="display: flex; gap: 0.25rem;">
+                    {% for i in "12345" %}
+                    <label style="cursor: pointer; font-size: 1.5rem; color: var(--border); transition: color 0.15s;">
+                        <input type="radio" name="rating" value="{{ forloop.counter }}" style="display: none;" required {% if form.rating.value == forloop.counter|stringformat:"d" %}checked{% endif %}>
+                        <i class="fas fa-star"></i>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.rating.errors %}<p class="form-error">{{ form.rating.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="id_comment">Comment</label>
+                <textarea name="comment" id="id_comment" class="form-control" rows="5" placeholder="Write your review..." required>{{ form.comment.value|default:'' }}</textarea>
+                {% if form.comment.errors %}<p class="form-error">{{ form.comment.errors.0 }}</p>{% endif %}
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-full">Submit Review</button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.star-rating-input input[name="rating"]').forEach(function(input) {
+    input.addEventListener('change', function() {
+        var val = parseInt(this.value);
+        var labels = this.closest('.star-rating-input').querySelectorAll('label');
+        labels.forEach(function(label, idx) {
+            label.style.color = idx < val ? 'hsl(38, 75%, 55%)' : 'hsl(40, 20%, 88%)';
+        });
+    });
+});
+</script>
+{% endblock %}
